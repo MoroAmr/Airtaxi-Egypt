@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirTaxi Egypt - Booking Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:hover {
+            border-color: #667eea;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .button-group.three-cols {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-option {
+            background: #f7fafc;
+            color: #4a5568;
+        }
+        
+        .btn-option:hover {
+            background: #edf2f7;
+        }
+        
+        .btn-option.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-download {
+            background: #48bb78;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .btn-download:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .summary h2 {
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+        
+        .price-row {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .price {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .note {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        .alert {
+            background: #fef5e7;
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #7d6608;
+        }
+        
+        .alert strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .contact-info {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            color: #718096;
+        }
+        
+        .contact-info a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✈️ AirTaxi Egypt</h1>
+        <p class="subtitle">Select your travel details to calculate the price</p>
+        
+        <div class="form-group">
+            <label for="startPoint">Start Point *</label>
+            <select id="startPoint" onchange="onStartPointChange()">
+                <option value="">Select start point...</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="endPoint">End Point *</label>
+            <select id="endPoint" onchange="calculatePrice()">
+                <option value="">Select end point...</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Trip Type *</label>
+            <div class="button-group" id="tripTypeButtons">
+                <button class="btn btn-option active" onclick="setTripType('one-way')">One Way</button>
+                <button class="btn btn-option" onclick="setTripType('round-trip')">Round Trip</button>
+            </div>
+        </div>
+        
+        <div class="form-group hidden" id="returnDayGroup">
+            <label>Return Schedule *</label>
+            <div class="button-group" id="returnDayButtons">
+                <button class="btn btn-option active" onclick="setReturnDay('same-day')">Same Day</button>
+                <button class="btn btn-option" onclick="setReturnDay('next-day')">Next Day</button>
+            </div>
+        </div>
+        
+        <div id="summarySection" class="hidden">
+            <div class="summary">
+                <h2>📋 Booking Summary</h2>
+                <div class="summary-row">
+                    <span>Route:</span>
+                    <strong id="routeText">-</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Type:</span>
+                    <strong id="typeText">-</strong>
+                </div>
+                <div class="summary-row" id="durationRow">
+                    <span>Duration:</span>
+                    <strong id="durationText">-</strong>
+                </div>
+                <div class="summary-row price-row">
+                    <span style="font-size: 1.2em;">Total Price:</span>
+                    <span class="price" id="priceText">$0</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-download" onclick="downloadBooking()">
+                📥 Download Booking Details
+            </button>
+        </div>
+        
+        <div id="noRouteAlert" class="alert hidden">
+            <strong>No route available</strong>
+            <p>There is no direct route available between these locations. Please contact us for custom arrangements.</p>
+        </div>
+        
+        <div class="contact-info">
+            <p><strong>Contact Us:</strong></p>
+            <p>📧 Email: <a href="mailto:contact@airtaxieg.com">contact@airtaxieg.com</a></p>
+            <p>📱 Phone: <a href="tel:+201100855555">+20 110 085 5555</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Data from the Excel sheet
+        const routes = [
+            { from: 'Almaza', to: 'Pyramids', duration: '20 Minutes', type: 'Round Trip', price: 2400 },
+            { from: 'Almaza', to: 'Pyramids + Citadel', duration: '30 Minutes', type: 'Round Trip', price: 3000 },
+            { from: 'Almaza', to: 'Cairo Tour: Pyramids + Citadel + Saqgara, M', duration: '40 Minutes', type: 'Round Trip', price: 4200 },
+            { from: 'Almaza', to: 'Stop at Pyramids + Photos', duration: '30 Minutes', type: 'Round Trip', price: 5400 },
+            { from: 'Almaza', to: 'Stop at Pyramids + Photos', duration: '30 Minutes', type: 'One Way', price: 4800 },
+            { from: 'Almaza', to: 'Sheikh Zayed', duration: '', type: 'Round Trip', price: 4000 },
+            { from: 'Almaza', to: 'New Capital', duration: '45 Minutes', type: 'One Way', price: 2000 },
+            { from: 'Almaza', to: 'New Capital', duration: '', type: 'Round Trip', price: 3000 },
+            { from: 'Almaza', to: 'El Gouna', duration: '70 Minutes', type: 'One Way', price: 8000 },
+            { from: 'Almaza', to: 'El Gouna', duration: '', type: 'Round Trip-Next Da', price: 10000 },
+            { from: 'Almaza', to: 'North Coast- Alamein', duration: '55 Minutes', type: 'One Way', price: 7000 },
+            { from: 'Almaza', to: 'North Coast- Alamein', duration: '', type: 'Round Trip-Smr Da', price: 10000 },
+            { from: 'Almaza', to: 'North Coast- Alamein', duration: '', type: 'Round Trip-Next Da', price: 10000 },
+            { from: 'Almaza', to: 'Sinai', duration: '30 Minutes', type: 'Round Trip', price: 7000 },
+            { from: 'Almaza', to: 'Sinai', duration: '', type: 'Round Trip', price: 16000 },
+            { from: 'Almaza', to: 'Al Wadi El Gedded', duration: '90 Minutes', type: 'One Way', price: 10000 },
+            { from: 'Almaza', to: 'Al Wadi El Gedded', duration: '', type: 'Round Trip', price: 18000 },
+            { from: 'Almaza', to: 'El Sadat City', duration: '30 Minutes', type: 'One Way', price: 5000 },
+            { from: 'Almaza', to: 'El Sadat City', duration: '', type: 'Round Trip', price: 5500 },
+            { from: 'El Gouna', to: 'Sharm', duration: '', type: 'Round Trip', price: 6000 },
+            { from: 'El Gouna', to: 'Saint Catherine', duration: '', type: 'Round Trip', price: 7000 },
+            { from: 'El Gouna', to: 'Luxor', duration: '', type: 'Round Trip', price: 7000 },
+            { from: 'El Gouna', to: 'Pyramids', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'El Gouna', to: 'Cairo', duration: '', type: 'One Way', price: 8000 },
+            { from: 'El Gouna', to: 'Cairo', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'El Gouna', to: 'Aswan', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'Hurghada', to: 'Sharm', duration: '', type: 'Round Trip', price: 6000 },
+            { from: 'Hurghada', to: 'Saint Catherine', duration: '', type: 'Round Trip', price: 7000 },
+            { from: 'Hurghada', to: 'Luxor', duration: '', type: 'Round Trip', price: 8000 },
+            { from: 'Hurghada', to: 'Pyramids', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'Hurghada', to: 'Cairo', duration: '', type: 'One Way', price: 8000 },
+            { from: 'Hurghada', to: 'Cairo', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'Hurghada', to: 'Aswan', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'Sharm', to: 'Saint Catherine', duration: '', type: 'Round Trip', price: 6000 },
+            { from: 'Sharm', to: 'Hurghada', duration: '', type: 'Round Trip', price: 6000 },
+            { from: 'Sharm', to: 'El Gouna', duration: '', type: 'Round Trip', price: 6000 },
+            { from: 'Sharm', to: 'Luxor', duration: '', type: 'Round Trip', price: 8000 },
+            { from: 'Sharm', to: 'Cairo', duration: '', type: 'One Way', price: 8000 },
+            { from: 'Sharm', to: 'Cairo', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'Sharm', to: 'Luxor', duration: '', type: 'Round Trip', price: 10000 },
+            { from: 'Sharm', to: 'Aswan', duration: '', type: 'Round Trip', price: 10000 }
+        ];
+        
+        let currentTripType = 'one-way';
+        let currentReturnDay = 'same-day';
+        
+        // Get unique locations
+        function getAllLocations() {
+            const locationSet = new Set();
+            routes.forEach(route => {
+                locationSet.add(route.from);
+                locationSet.add(route.to);
+            });
+            return Array.from(locationSet).sort();
+        }
+        
+        // Get destinations available from a start point
+        function getAvailableDestinations(startPoint) {
+            if (!startPoint) return [];
+            
+            const destinations = new Set();
+            routes.forEach(route => {
+                if (route.from === startPoint) {
+                    destinations.add(route.to);
+                } else if (route.to === startPoint) {
+                    destinations.add(route.from);
+                }
+            });
+            return Array.from(destinations).sort();
+        }
+        
+        // Populate start point dropdown
+        function populateStartPoints() {
+            const locations = getAllLocations();
+            const startSelect = document.getElementById('startPoint');
+            
+            locations.forEach(loc => {
+                const option = document.createElement('option');
+                option.value = loc;
+                option.textContent = loc;
+                startSelect.appendChild(option);
+            });
+        }
+        
+        // Handle start point change
+        function onStartPointChange() {
+            const startPoint = document.getElementById('startPoint').value;
+            const endSelect = document.getElementById('endPoint');
+            
+            // Clear end point
+            endSelect.innerHTML = '<option value="">Select end point...</option>';
+            
+            if (startPoint) {
+                const destinations = getAvailableDestinations(startPoint);
+                destinations.forEach(dest => {
+                    const option = document.createElement('option');
+                    option.value = dest;
+                    option.textContent = dest;
+                    endSelect.appendChild(option);
+                });
+            }
+            
+            // Reset summary
+            document.getElementById('summarySection').classList.add('hidden');
+            document.getElementById('noRouteAlert').classList.add('hidden');
+        }
+        
+        // Get available trip types for a route
+        function getAvailableTripTypes(startPoint, endPoint) {
+            const matchingRoutes = routes.filter(route => 
+                (route.from === startPoint && route.to === endPoint) ||
+                (route.from === endPoint && route.to === startPoint)
+            );
+            
+            const hasOneWay = matchingRoutes.some(r => r.type === 'One Way');
+            const hasSameDay = matchingRoutes.some(r => r.type === 'Round Trip' || r.type === 'Round Trip-Smr Da');
+            const hasNextDay = matchingRoutes.some(r => r.type === 'Round Trip-Next Da');
+            
+            return { hasOneWay, hasSameDay, hasNextDay };
+        }
+        
+        // Update trip type buttons based on available options
+        function updateTripTypeButtons() {
+            const startPoint = document.getElementById('startPoint').value;
+            const endPoint = document.getElementById('endPoint').value;
+            
+            if (!startPoint || !endPoint) return;
+            
+            const { hasOneWay, hasSameDay, hasNextDay } = getAvailableTripTypes(startPoint, endPoint);
+            const tripTypeButtons = document.getElementById('tripTypeButtons');
+            
+            // Clear and rebuild buttons
+            tripTypeButtons.innerHTML = '';
+            
+            if (hasOneWay) {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option' + (currentTripType === 'one-way' ? ' active' : '');
+                btn.textContent = 'One Way';
+                btn.onclick = () => setTripType('one-way');
+                tripTypeButtons.appendChild(btn);
+            }
+            
+            if (hasSameDay || hasNextDay) {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option' + (currentTripType === 'round-trip' ? ' active' : '');
+                btn.textContent = 'Round Trip';
+                btn.onclick = () => setTripType('round-trip');
+                tripTypeButtons.appendChild(btn);
+            }
+            
+            // If current selection is not available, switch to first available
+            if (currentTripType === 'one-way' && !hasOneWay) {
+                setTripType('round-trip');
+            } else if (currentTripType === 'round-trip' && !hasSameDay && !hasNextDay) {
+                setTripType('one-way');
+            }
+            
+            // Update return day options
+            updateReturnDayButtons(hasSameDay, hasNextDay);
+        }
+        
+        // Update return day buttons
+        function updateReturnDayButtons(hasSameDay, hasNextDay) {
+            const returnDayButtons = document.getElementById('returnDayButtons');
+            
+            if (!hasSameDay && !hasNextDay) return;
+            
+            returnDayButtons.innerHTML = '';
+            
+            if (hasSameDay) {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option' + (currentReturnDay === 'same-day' ? ' active' : '');
+                btn.textContent = 'Same Day';
+                btn.onclick = () => setReturnDay('same-day');
+                returnDayButtons.appendChild(btn);
+            }
+            
+            if (hasNextDay) {
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-option' + (currentReturnDay === 'next-day' ? ' active' : '');
+                btn.textContent = 'Next Day';
+                btn.onclick = () => setReturnDay('next-day');
+                returnDayButtons.appendChild(btn);
+            }
+            
+            // If current selection is not available, switch to first available
+            if (currentReturnDay === 'same-day' && !hasSameDay && hasNextDay) {
+                currentReturnDay = 'next-day';
+            } else if (currentReturnDay === 'next-day' && !hasNextDay && hasSameDay) {
+                currentReturnDay = 'same-day';
+            }
+        }
+        
+        // Set trip type
+        function setTripType(type) {
+            currentTripType = type;
+            
+            // Update button states
+            const buttons = document.querySelectorAll('#tripTypeButtons .btn-option');
+            buttons.forEach(btn => {
+                if ((btn.textContent === 'One Way' && type === 'one-way') || 
+                    (btn.textContent === 'Round Trip' && type === 'round-trip')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // Show/hide return day options
+            const returnDayGroup = document.getElementById('returnDayGroup');
+            if (type === 'round-trip') {
+                returnDayGroup.classList.remove('hidden');
+            } else {
+                returnDayGroup.classList.add('hidden');
+            }
+            
+            calculatePrice();
+        }
+        
+        // Set return day
+        function setReturnDay(day) {
+            currentReturnDay = day;
+            
+            // Update button states
+            const buttons = document.querySelectorAll('#returnDayButtons .btn-option');
+            buttons.forEach(btn => {
+                if ((btn.textContent === 'Same Day' && day === 'same-day') || 
+                    (btn.textContent === 'Next Day' && day === 'next-day')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            calculatePrice();
+        }
+        
+        // Calculate price
+        function calculatePrice() {
+            const startPoint = document.getElementById('startPoint').value;
+            const endPoint = document.getElementById('endPoint').value;
+            
+            if (!startPoint || !endPoint) {
+                document.getElementById('summarySection').classList.add('hidden');
+                document.getElementById('noRouteAlert').classList.add('hidden');
+                return;
+            }
+            
+            // Update available options
+            updateTripTypeButtons();
+            
+            // Find matching routes
+            const matchingRoutes = routes.filter(route => 
+                (route.from === startPoint && route.to === endPoint) ||
+                (route.from === endPoint && route.to === startPoint)
+            );
+            
+            let selectedRoute = null;
+            
+            if (currentTripType === 'one-way') {
+                selectedRoute = matchingRoutes.find(r => r.type === 'One Way');
+            } else {
+                if (currentReturnDay === 'same-day') {
+                    selectedRoute = matchingRoutes.find(r => 
+                        r.type === 'Round Trip' || r.type === 'Round Trip-Smr Da'
+                    );
+                } else {
+                    selectedRoute = matchingRoutes.find(r => r.type === 'Round Trip-Next Da');
+                }
+            }
+            
+            if (selectedRoute) {
+                // Show summary
+                document.getElementById('summarySection').classList.remove('hidden');
+                document.getElementById('noRouteAlert').classList.add('hidden');
+                
+                document.getElementById('routeText').textContent = `${startPoint} → ${endPoint}`;
+                
+                const typeText = currentTripType === 'one-way' 
+                    ? 'One Way' 
+                    : `Round Trip (${currentReturnDay === 'same-day' ? 'Same Day' : 'Next Day'})`;
+                document.getElementById('typeText').textContent = typeText;
+                
+                if (selectedRoute.duration) {
+                    document.getElementById('durationRow').classList.remove('hidden');
+                    document.getElementById('durationText').textContent = selectedRoute.duration;
+                } else {
+                    document.getElementById('durationRow').classList.add('hidden');
+                }
+                
+                document.getElementById('priceText').textContent = `$${selectedRoute.price.toLocaleString()}`;
+            } else {
+                // No route found
+                document.getElementById('summarySection').classList.add('hidden');
+                document.getElementById('noRouteAlert').classList.remove('hidden');
+            }
+        }
+        
+        // Download booking details
+        function downloadBooking() {
+            const startPoint = document.getElementById('startPoint').value;
+            const endPoint = document.getElementById('endPoint').value;
+            const routeText = document.getElementById('routeText').textContent;
+            const typeText = document.getElementById('typeText').textContent;
+            const durationText = document.getElementById('durationText').textContent;
+            const priceText = document.getElementById('priceText').textContent;
+            
+            const content = `
+AirTaxi Egypt - Booking Details
+================================
+
+Route: ${routeText}
+Trip Type: ${typeText}
+Duration: ${durationText !== '-' ? durationText : 'N/A'}
+Total Price: ${priceText}
+
+Generated: ${new Date().toLocaleString()}
+
+Contact Information:
+Email: contact@airtaxieg.com
+Phone: +20 110 085 5555
+
+Thank you for choosing AirTaxi Egypt!
+            `.trim();
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AirTaxi_Booking_${startPoint}_to_${endPoint}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Initialize
+        populateStartPoints();
+    </script>
+</body>
+</html>
